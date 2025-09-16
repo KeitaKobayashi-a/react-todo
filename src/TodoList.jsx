@@ -1,0 +1,54 @@
+import * as React from "react";
+import List from "@mui/material/List";
+
+import TodoItem from "./TodoItem";
+import TodoForm from "./TodoForm";
+import { useEffect } from "react";
+import { Box } from "@mui/material";
+
+const getInitialData = () => {
+  const data = JSON.parse(localStorage.getItem('todos'));
+  if (!data) return [];
+  return data
+}
+
+export default function TodoList() {
+  const [todos, setTodos] = React.useState(getInitialData);
+
+  useEffect(
+    () => {
+      localStorage.setItem('todos', JSON.stringify(todos))
+    },[todos]
+  )
+
+  const removeTodo = id => { setTodos(pre => pre.filter( t => t.id !== id))
+  };
+  const toggleTodo = (id) => { 
+    setTodos(pre => {
+      return pre.map(todo => {
+        if (todo.id === id) {
+          return {...todo, completed: !todo.completed}
+        }else{
+          return todo
+        }
+      })
+    })
+  };
+  const addTodo = text => setTodos(pre => {
+    return [...pre, {text, id:crypto.randomUUID(), completed: false}]
+  });
+
+  return (
+    <Box sx={{display: 'flex', justifyContent: 'center', 
+    flexDirection: 'column', alignItems: 'center',
+    m: 4}}>
+         <h1>Todos</h1>
+      <List sx={{ width: "100%", maxWidth: 360, bgcolor: "background.paper" }}>
+        {todos.map(todo =>  <TodoItem key={todo.id} todo={todo} removeTodo={() => removeTodo(todo.id)} toggleTodo={toggleTodo}/>
+        )}
+        <TodoForm addTodo={addTodo}/>
+      </List>
+    </Box>
+    );
+      
+}
